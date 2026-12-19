@@ -30,6 +30,12 @@ func withContext(t *testing.T, f func()) {
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
 
+	// opengl32.dll is loaded before any pixel format call, as it is in a
+	// program linked against it, so that SetPixelFormat reaches its
+	// wglSetPixelFormat.
+	createContext := proc("opengl32.dll", "wglCreateContext")
+	makeCurrent, deleteContext := proc("opengl32.dll", "wglMakeCurrent"), proc("opengl32.dll", "wglDeleteContext")
+
 	class, _ := syscall.UTF16PtrFromString("opengl-test")
 	wc := struct {
 		size, style                   uint32
@@ -71,10 +77,9 @@ func withContext(t *testing.T, f func()) {
 	n := call(describe, dc, format, 40, uintptr(unsafe.Pointer(&desc[0])))
 	fl := *(*uint32)(unsafe.Pointer(&desc[4]))
 	t.Logf("pixel format %d of %d, flags %#x, GDI's own %v", format, n, fl, fl&0x40 != 0 && fl&0x1000 == 0)
-	makeCurrent, deleteContext := proc("opengl32.dll", "wglMakeCurrent"), proc("opengl32.dll", "wglDeleteContext")
-	legacy, _, err := syscall.SyscallN(proc("opengl32.dll", "wglCreateContext"), dc)
+	legacy, _, err := syscall.SyscallN(createContext, dc)
 	if legacy == 0 {
-		t.Skipf("wglCreateContext failed: %v (%d)", err, err)
+		t.Skipf("wglCreateContext failed: %v (%d); GetPixelFormat says %d", err, err, call(proc("gdi32.dll", "GetPixelFormat"), dc)&0xffffffff)
 	}
 	defer call(deleteContext, legacy)
 	call(makeCurrent, dc, legacy)
