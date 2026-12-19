@@ -56,13 +56,12 @@ jobs:
   #     EGL_PLATFORM=surfaceless with no X or Wayland display. libgl1 is what
   #     DefaultProcAddress opens.
   #   macOS: CGL. A runner has no GPU, so CGL picks Apple's software renderer,
-  #     which gives a 4.1 core context the tests pass on. The gles tests there
-  #     need ANGLE, which the runner may or may not have, so they are not
-  #     listed.
+  #     a 4.1 core context. gles finds ANGLE in the runner image's Android SDK
+  #     emulator, OpenGL ES 3.0 on that same renderer.
   #   Windows: opengl32.dll alone is GDI's GL 1.1, with no
   #     wglCreateContextAttribsARB. Mesa installed system-wide answers behind
-  #     it, with the driver it picks itself. gles has no context test on
-  #     Windows.
+  #     it and picks its Direct3D 12 driver, on WARP: a 4.6 core context. gles
+  #     has no context test on Windows.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -86,6 +85,8 @@ jobs:
             context_tests: >-
               sarbaz.dev/opengl.TestRealContext
               sarbaz.dev/opengl.TestLegacyContextKeepsOnly21
+              sarbaz.dev/opengl/gles.TestRealContext
+              sarbaz.dev/opengl/gles.TestDebugOutput
           - os: windows-latest # windows/amd64
             context_tests: >-
               sarbaz.dev/opengl.TestRealContext
