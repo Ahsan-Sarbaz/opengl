@@ -61,7 +61,8 @@ jobs:
   #     listed.
   #   Windows: opengl32.dll alone is GDI's GL 1.1, with no
   #     wglCreateContextAttribsARB. Mesa installed system-wide answers behind
-  #     it, on llvmpipe as on Linux. gles has no context test on Windows.
+  #     it, with the driver it picks itself: with GALLIUM_DRIVER=llvmpipe,
+  #     wglCreateContext fails there. gles has no context test on Windows.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
@@ -109,9 +110,6 @@ jobs:
         uses: ssciwr/setup-mesa-dist-win@v3
         with:
           version: '26.0.3'
-      - name: use llvmpipe
-        if: runner.os == 'Windows'
-        run: echo GALLIUM_DRIVER=llvmpipe >> "$GITHUB_ENV"
       - name: test with cgo
         env:
           CGO_ENABLED: "1"
