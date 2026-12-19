@@ -58,10 +58,27 @@ func withContext(t *testing.T, f func()) {
 	if format == 0 || call(proc("gdi32.dll", "SetPixelFormat"), dc, format, uintptr(unsafe.Pointer(&pfd[0])))&0xffffffff == 0 {
 		t.Skip("no OpenGL pixel format")
 	}
+	// A format is either GDI's own GL 1.1, PFD_GENERIC_FORMAT without
+	// PFD_GENERIC_ACCELERATED, or the installed driver's; which one decides
+	// who makes the context, so say which was chosen.
+	describe := proc("gdi32.dll", "DescribePixelFormat")
+	flags := func(i uintptr) uint32 {
+		var d [40]byte
+		call(describe, dc, i, 40, uintptr(unsafe.Pointer(&d[0])))
+		return *(*uint32)(unsafe.Pointer(&d[4]))
+	}
+	generic := func(f uint32) bool { return f&0x40 != 0 && f&0x1000 == 0 }
+	n, gdi := call(describe, dc, 1, 0, 0), 0
+	for i := uintptr(1); i <= n; i++ {
+		if generic(flags(i)) {
+			gdi++
+		}
+	}
+	t.Logf("pixel format %d of %d, flags %#x, generic %v; %d of the %d are GDI's", format, n, flags(format), generic(flags(format)), gdi, n)
 	makeCurrent, deleteContext := proc("opengl32.dll", "wglMakeCurrent"), proc("opengl32.dll", "wglDeleteContext")
-	legacy := call(proc("opengl32.dll", "wglCreateContext"), dc)
+	legacy, _, err := syscall.SyscallN(proc("opengl32.dll", "wglCreateContext"), dc)
 	if legacy == 0 {
-		t.Skip("wglCreateContext failed")
+		t.Skipf("wglCreateContext failed: %v (%d)", err, err)
 	}
 	defer call(deleteContext, legacy)
 	call(makeCurrent, dc, legacy)
