@@ -19,8 +19,21 @@ func TestRealContext(t *testing.T) {
 		if v < 3.3 {
 			t.Fatalf("ContextVersion = %v, want at least 3.3", v)
 		}
-		if missing := MissingBelow(v); len(missing) > 0 {
-			t.Fatalf("MissingBelow(%v) = %v", v, missing)
+		// What the version promises is kept, unless the driver does not have
+		// it under that name. Mesa has three GL 4.5 commands, glGetnTexImage,
+		// glGetnCompressedTexImage and glGetnUniformdv, only under the
+		// ARB_robustness names they came from. A loader that answers for any
+		// name, as glXGetProcAddress does, hides that; wglGetProcAddress does
+		// not. Anything else missing fails.
+		for _, name := range MissingBelow(v) {
+			switch {
+			case DefaultProcAddress(name) != 0:
+				t.Errorf("%s is GL %v and resolves, and Init did not keep it", name, procVersion(t, name))
+			case DefaultProcAddress(name+"ARB") != 0:
+				t.Logf("%s is GL %v, and this driver has it only as %sARB", name, procVersion(t, name), name)
+			default:
+				t.Errorf("%s is GL %v, and this GL %v driver has no %[1]s or %[1]sARB", name, procVersion(t, name), v)
+			}
 		}
 		// What the version does not promise is kept only through an extension
 		// the context lists, whatever the loader answered.
