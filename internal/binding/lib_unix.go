@@ -7,8 +7,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
-	"github.com/ebitengine/purego"
+	"sarbaz.dev/ccall"
 )
 
 // Lib resolves entry points from the first of Names that opens: dlsym first,
@@ -21,21 +20,21 @@ type Lib struct {
 	ProcAddr    []string
 
 	once     sync.Once
-	h        uintptr
+	h        ccall.Library
 	procAddr uintptr
 }
 
 func (l *Lib) open() {
-	l.h = dlopen(l.Names)
+	l.h = load(l.Names)
 	if l.h == 0 {
 		return
 	}
 	h := l.h
 	if len(l.ProcAddrLib) > 0 {
-		h = dlopen(l.ProcAddrLib)
+		h = load(l.ProcAddrLib)
 	}
 	for _, n := range l.ProcAddr {
-		if p := dlsym(h, n); p != 0 {
+		if p := lookup(h, n); p != 0 {
 			l.procAddr = p
 			return
 		}
@@ -48,7 +47,7 @@ func (l *Lib) Proc(name string) uintptr {
 	if l.h == 0 {
 		return 0
 	}
-	if p := dlsym(l.h, name); p != 0 {
+	if p := lookup(l.h, name); p != 0 {
 		return p
 	}
 	if l.procAddr == 0 {
@@ -60,20 +59,21 @@ func (l *Lib) Proc(name string) uintptr {
 	return p
 }
 
-func dlopen(names []string) uintptr {
-	for _, n := range names {
-		if h, err := purego.Dlopen(n, purego.RTLD_LAZY|purego.RTLD_GLOBAL); err == nil && h != 0 {
-			return h
-		}
+// load opens the first of names that loads, or returns 0 if none does.
+func load(names []string) ccall.Library {
+	h, err := ccall.Open(names...)
+	if err != nil {
+		return 0
 	}
-	return 0
+	return h
 }
 
-func dlsym(h uintptr, name string) uintptr {
+// lookup returns name's address in h, or 0.
+func lookup(h ccall.Library, name string) uintptr {
 	if h == 0 {
 		return 0
 	}
-	p, err := purego.Dlsym(h, name)
+	p, err := h.Lookup(name)
 	if err != nil {
 		return 0
 	}

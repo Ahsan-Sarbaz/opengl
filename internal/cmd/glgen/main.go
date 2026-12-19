@@ -181,7 +181,7 @@ func emitMeta(pkg, api, version, profile string, exts, skipped []string, ncmd, n
 	}
 	fmt.Fprintf(&b, "\n\tCommandCount = %d\n\tEnumCount    = %d\n)\n\n", ncmd, nenum)
 	if len(skipped) > 0 {
-		b.WriteString("// Left out, because internal/ccall cannot make the call:\n//\n")
+		b.WriteString("// Left out, because sarbaz.dev/ccall cannot make the call:\n//\n")
 		for _, s := range skipped {
 			fmt.Fprintf(&b, "//   - %s\n", s)
 		}

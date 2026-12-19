@@ -5,7 +5,7 @@ import (
 	"sync/atomic"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 // DebugFunc is a GL_KHR_debug or GL_ARB_debug_output message callback, and

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 // withContext makes a context with CGL and no window, and resolves the package
@@ -17,10 +17,12 @@ func withCGL(t *testing.T, profile int32, f func()) {
 	t.Helper()
 	runtime.LockOSThread()
 	defer runtime.UnlockOSThread()
+	// CGL is in the framework DefaultProcAddress opens, so a 0 here is the
+	// loader failing, not a machine without GL.
 	cgl := func(name string) uintptr {
 		p := DefaultProcAddress(name)
 		if p == 0 {
-			t.Skipf("no %s", name)
+			t.Fatalf("DefaultProcAddress(%q) = 0", name)
 		}
 		return p
 	}

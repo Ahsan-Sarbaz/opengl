@@ -10,7 +10,7 @@ import (
 	"strings"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 // Proc is one generated entry point. Ver is the API version that introduced it,

@@ -7,7 +7,7 @@ import (
 	"unsafe"
 
 	"github.com/Ahsan-Sarbaz/opengl/internal/binding"
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
+	"sarbaz.dev/ccall"
 )
 
 var (

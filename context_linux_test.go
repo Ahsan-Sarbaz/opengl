@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
 	"github.com/ebitengine/purego"
+	"sarbaz.dev/ccall"
 )
 
 // withContext makes a desktop core context through EGL with no surface, and

@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/ccall"
 	"github.com/ebitengine/purego"
+	"sarbaz.dev/ccall"
 )
 
 // libDirs are where to look for a libGLESv2 and a libEGL, GLES_DIR first: on

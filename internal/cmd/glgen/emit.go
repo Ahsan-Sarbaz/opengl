@@ -70,7 +70,7 @@ func resolveFn(c command, fs *featureSet) (fn, error) {
 	return f, nil
 }
 
-// fits says why internal/ccall cannot make this call, if it cannot.
+// fits says why ccall cannot make this call, if it cannot.
 func (f fn) fits() error {
 	if len(f.Params) > 15 {
 		return fmt.Errorf("%d parameters, past ccall's 15", len(f.Params))
@@ -161,7 +161,7 @@ func (f fn) kinds() string {
 
 // argExpr is how p reaches CallN. A conversion that is a function call is made
 // into a local first, by prelude: a call can grow the stack, and nothing may
-// between converting a Go address to a uintptr and the call itself.
+// run between converting a Go address to a uintptr and the call itself.
 func argExpr(i int, p param) (prelude, arg string) {
 	switch {
 	case p.Type == "float32":
@@ -206,7 +206,7 @@ func retExpr(t string) string {
 func emitCommands(pkg string, fns []fn) []byte {
 	var b bytes.Buffer
 	header(&b, pkg)
-	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"github.com/Ahsan-Sarbaz/opengl/internal/binding\"\n\t\"github.com/Ahsan-Sarbaz/opengl/internal/ccall\"\n)\n\n")
+	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"github.com/Ahsan-Sarbaz/opengl/internal/binding\"\n\t\"sarbaz.dev/ccall\"\n)\n\n")
 	b.WriteString("var (\n\t_ unsafe.Pointer\n\t_ = runtime.KeepAlive\n\t_ = binding.Addr\n)\n\n")
 	for _, f := range fns {
 		if f.Doc != "" {

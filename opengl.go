@@ -1,6 +1,6 @@
 // Package opengl is an OpenGL binding: the whole of GL 4.6 core and its
-// extensions, generated from the Khronos registry and called through purego,
-// with no cgo.
+// extensions, generated from the Khronos registry and called through
+// sarbaz.dev/ccall, with no cgo.
 //
 // Names and types are go-gl's -- glDrawArrays is DrawArrays, GL_TRIANGLES is
 // TRIANGLES, a GLsizeiptr is an int -- and so are Ptr, PtrOffset, Str, Strs,
@@ -46,7 +46,7 @@
 //
 // # Cost
 //
-// Every command goes through internal/ccall: no reflection and nothing
+// Every command calls GL through a ccall.Frame: no reflection and nothing
 // allocated, floats included. Nothing calls back into Go during a GL call, which
 // is why a DebugProc is fed from the context's message log; see DebugProc.
 //

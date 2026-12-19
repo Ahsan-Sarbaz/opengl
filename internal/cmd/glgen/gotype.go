@@ -100,9 +100,9 @@ func goType(ctype string) (string, error) {
 	}
 }
 
-// kind is how internal/ccall places an argument of type t: its ccall Kind
-// constant, by name. HandleARB is pointer-sized where the ABI packs stack
-// arguments by size, which is Apple's arm64, so it counts as 8 bytes.
+// kind is how ccall places an argument of type t: its ccall Kind constant, by
+// name. HandleARB is pointer-sized where the ABI packs stack arguments by size,
+// which is Apple's arm64, so it counts as 8 bytes.
 func kind(t string) string {
 	switch t {
 	case "float32":

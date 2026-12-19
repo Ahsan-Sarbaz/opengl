@@ -1,6 +1,6 @@
 // Package gles is an OpenGL ES binding: the whole of OpenGL ES 3.2 and its
-// extensions, generated from the Khronos registry and called through purego,
-// with no cgo.
+// extensions, generated from the Khronos registry and called through
+// sarbaz.dev/ccall, with no cgo.
 //
 // It is the opengl package's sibling and works the same way; see that
 // package's documentation for loading, threads and contexts. The differences

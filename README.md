@@ -1,8 +1,8 @@
 # opengl
 
 OpenGL 4.6 and OpenGL ES 3.2 bindings for Go, generated from the Khronos
-registry and called through [purego](https://github.com/ebitengine/purego). No
-cgo.
+registry and called through
+[sarbaz.dev/ccall](https://pkg.go.dev/sarbaz.dev/ccall). No cgo.
 
 - **The whole API.** `opengl` is GL 4.6 core plus every extension the core
   profile supports: 1287 commands, 2224 enums, 246 extensions. `opengl/gles`
@@ -14,7 +14,7 @@ cgo.
   written for go-gl's `v4.6-core` package changes its import path and its
   `Init` call.
 - **Calls allocate nothing**, floats and out-parameters included. Every command
-  goes through `internal/ccall`, which reaches the runtime's C call path
+  calls GL through a `ccall.Frame`, which reaches the runtime's C call path
   without purego's per-call allocation and puts each argument where the
   platform's C ABI wants it.
 - **What resolved is what the context has.** `Init` keeps an entry point only
@@ -146,29 +146,30 @@ used as its documentation says.
 
 | call | this | go-gl | cgo | purego `SyscallN` | purego `RegisterFunc` |
 |---|---|---|---|---|---|
-| `BindBuffer` | 26.8 | 19.7 | 19.2 | 62.6 (1) | 149 (3) |
-| `Uniform4f`, four floats | 39.1 | 28.1 | 28.5 | | 210 (6) |
-| `GetIntegerv` into a local | 31.5 | 24.9 (1) | 25.0 (1) | 70.9 (2) | 152 (3) |
-| `UniformMatrix4fv` | 37.5 | 27.5 | 27.5 | 70.8 (1) | 197 (4) |
-| `TexSubImage3D`, one texel | 511 | 518 (1) | 490 | | 1464 (26) |
-| `BufferSubData`, 64 bytes | 17642 | 17244 (1) | 16768 | 17043 (1) | 17924 (4) |
+| `BindBuffer` | 21.6 | 19.0 | 18.7 | 60.7 (1) | 147 (3) |
+| `Uniform4f`, four floats | 33.0 | 27.6 | 27.2 | | 204 (6) |
+| `GetIntegerv` into a local | 25.8 | 25.5 (1) | 25.7 (1) | 69.6 (2) | 156 (3) |
+| `UniformMatrix4fv` | 30.5 | 28.2 | 27.1 | 71.6 (1) | 197 (4) |
+| `TexSubImage3D`, one texel | 484 | 486 (1) | 466 | | 1382 (26) |
+| `BufferSubData`, 64 bytes | 17602 | 17843 (1) | 18686 | 17846 (1) | 17845 (4) |
 
 What it shows:
 
-- A cheap call costs 6 to 11 ns more than cgo: the fixed argument block,
-  purego's trampoline, which reads errno on darwin, and the wrapper's two
+- A cheap call costs 3 to 6 ns more than cgo: the fixed argument block, which
+  every call zeroes and ccall's trampoline loads whole, and the wrapper's two
   checks, for an unresolved entry point and for a debug callback.
 - cgo moves an out-parameter to the heap, so `var v int32;
   GetIntegerv(..., &v)` allocates through go-gl and plain cgo, and go-gl's `Ptr`
-  allocates too. Nothing here does.
+  allocates too. Nothing here does, and that call comes out level.
 - `SyscallN` cannot pass a float, and cannot make `TexSubImage3D` correctly on
   this machine: it gives every stack argument a slot of its own, where Apple's
   ABI packs the two `GLenum`s into one. `RegisterFunc` gets both right and
   allocates on every call.
-- On the last two rows the driver's own work is most of the call, and the
-  columns are within each other's run-to-run range.
+- On the last two rows the driver's own work is most of the call.
+  `BufferSubData`'s columns are within each other's run-to-run range, and
+  `TexSubImage3D` here is level with go-gl and 4% behind plain cgo.
 
-At ten thousand calls a frame the gap to cgo is about a tenth of a millisecond.
+At ten thousand calls a frame the gap to cgo is 30 to 60 µs.
 
 The code is in [`benchmarks`](benchmarks), a module of its own so that go-gl
 and cgo stay out of this one's dependencies:
@@ -180,8 +181,10 @@ go test -run '^$' -bench . -count 10
 
 ## Platforms
 
-amd64 and arm64 on Linux, Windows and macOS. With `CGO_ENABLED=0`, FreeBSD does
-not build at purego v0.11.1: its `internal/fakecgo` is rejected by Go 1.27.
+amd64 and arm64 on Linux, Windows and macOS. FreeBSD does not build with
+`CGO_ENABLED=0`: purego v0.11.3's fakecgo, which sarbaz.dev/ccall imports there,
+fails to compile under Go 1.27 with `//go:cgo_export_dynamic environ only
+allowed in cgo-generated code`.
 
 What has run, rather than only built:
 
@@ -194,8 +197,8 @@ What has run, rather than only built:
   from `wglCreateContextAttribsARB`, resolved through `wglGetProcAddress`.
 
 Windows on amd64 builds, vets and links, and its tests compile, but has not
-been run: it calls through `syscall.SyscallN`, as purego has no trampoline
-there.
+been run. sarbaz.dev/ccall calls through `syscall.SyscallN` there, a path none
+of the runs above takes.
 
 ## Regenerating
 
