@@ -4,6 +4,8 @@ import (
 	"sync"
 	"syscall"
 	"unsafe"
+
+	"sarbaz.dev/ccall"
 )
 
 // Lib resolves entry points from the first of Names that loads: through the
@@ -16,7 +18,7 @@ type Lib struct {
 	ProcAddr    []string
 
 	once     sync.Once
-	h        syscall.Handle
+	h        ccall.Library
 	procAddr uintptr
 	wgl      bool
 }
@@ -31,10 +33,7 @@ func (l *Lib) open() {
 		h = load(l.ProcAddrLib)
 	}
 	for _, n := range l.ProcAddr {
-		if h == 0 {
-			break
-		}
-		if p, err := syscall.GetProcAddress(h, n); err == nil && p != 0 {
+		if p := lookup(h, n); p != 0 {
 			l.procAddr, l.wgl = p, n == "wglGetProcAddress"
 			return
 		}
@@ -61,18 +60,5 @@ func (l *Lib) Proc(name string) uintptr {
 			return r
 		}
 	}
-	p, err := syscall.GetProcAddress(l.h, name)
-	if err != nil {
-		return 0
-	}
-	return p
-}
-
-func load(names []string) syscall.Handle {
-	for _, n := range names {
-		if h, err := syscall.LoadLibrary(n); err == nil {
-			return h
-		}
-	}
-	return 0
+	return lookup(l.h, name)
 }
