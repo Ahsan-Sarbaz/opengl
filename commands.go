@@ -6,8 +6,8 @@ import (
 	"runtime"
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/binding"
 	"sarbaz.dev/ccall"
+	"sarbaz.dev/opengl/internal/binding"
 )
 
 var (

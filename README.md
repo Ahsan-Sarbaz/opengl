@@ -24,7 +24,7 @@ registry and called through
 - **No C toolchain.** `CGO_ENABLED=0` builds and cross-compiles work.
 
 ```sh
-go get github.com/Ahsan-Sarbaz/opengl
+go get sarbaz.dev/opengl
 ```
 
 ## Use
@@ -45,7 +45,7 @@ gl.ClearColor(0.25, 0.5, 0.75, 1)
 gl.Clear(gl.COLOR_BUFFER_BIT)
 ```
 
-with `import gl "github.com/Ahsan-Sarbaz/opengl"`. With GLFW,
+with `import gl "sarbaz.dev/opengl"`. With GLFW,
 `gl.Init(func(n string) uintptr { return uintptr(glfw.GetProcAddress(n)) })`
 resolves through it instead. `gles` is used the same way, with
 `gles.MissingBelow(3.0)` asking for OpenGL ES 3.0.

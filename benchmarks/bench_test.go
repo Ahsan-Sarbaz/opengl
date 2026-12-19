@@ -23,9 +23,9 @@ import (
 	"testing"
 	"unsafe"
 
-	gl "github.com/Ahsan-Sarbaz/opengl"
 	"github.com/ebitengine/purego"
 	gogl "github.com/go-gl/gl/v4.1-core/gl"
+	gl "sarbaz.dev/opengl"
 )
 
 var (

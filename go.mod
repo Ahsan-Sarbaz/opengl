@@ -1,4 +1,4 @@
-module github.com/Ahsan-Sarbaz/opengl
+module sarbaz.dev/opengl
 
 go 1.27.0
 

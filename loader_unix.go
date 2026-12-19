@@ -2,7 +2,7 @@
 
 package opengl
 
-import "github.com/Ahsan-Sarbaz/opengl/internal/binding"
+import "sarbaz.dev/opengl/internal/binding"
 
 // libGL exports the core API directly and the rest through glXGetProcAddress,
 // whose ARB form is the one the Linux OpenGL ABI guarantees; GLX 1.4 added the

@@ -3,7 +3,7 @@ package gles
 import (
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/binding"
+	"sarbaz.dev/opengl/internal/binding"
 )
 
 // The helpers for handing Go data to GL, with the names and shapes of go-gl's

@@ -24,7 +24,7 @@
 //go:generate go run ../internal/cmd/glgen -api gles2 -version 3.2 -pkg gles -out .
 package gles
 
-import "github.com/Ahsan-Sarbaz/opengl/internal/binding"
+import "sarbaz.dev/opengl/internal/binding"
 
 var table = binding.Table{Pkg: "gles", ES: true, Procs: procs[:]}
 

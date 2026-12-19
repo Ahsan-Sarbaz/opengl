@@ -206,7 +206,7 @@ func retExpr(t string) string {
 func emitCommands(pkg string, fns []fn) []byte {
 	var b bytes.Buffer
 	header(&b, pkg)
-	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"github.com/Ahsan-Sarbaz/opengl/internal/binding\"\n\t\"sarbaz.dev/ccall\"\n)\n\n")
+	b.WriteString("import (\n\t\"runtime\"\n\t\"unsafe\"\n\n\t\"sarbaz.dev/ccall\"\n\t\"sarbaz.dev/opengl/internal/binding\"\n)\n\n")
 	b.WriteString("var (\n\t_ unsafe.Pointer\n\t_ = runtime.KeepAlive\n\t_ = binding.Addr\n)\n\n")
 	for _, f := range fns {
 		if f.Doc != "" {
@@ -295,7 +295,7 @@ func emitDebugSet(b *bytes.Buffer, f fn) {
 func emitProcs(pkg string, fns []fn) []byte {
 	var b bytes.Buffer
 	header(&b, pkg)
-	b.WriteString("import \"github.com/Ahsan-Sarbaz/opengl/internal/binding\"\n\nvar (\n")
+	b.WriteString("import \"sarbaz.dev/opengl/internal/binding\"\n\nvar (\n")
 	for _, f := range fns {
 		fmt.Fprintf(&b, "\t%s uintptr\n", f.VarName)
 	}

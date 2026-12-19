@@ -3,7 +3,7 @@ package opengl
 import (
 	"unsafe"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/binding"
+	"sarbaz.dev/opengl/internal/binding"
 )
 
 var debugLog binding.DebugLog

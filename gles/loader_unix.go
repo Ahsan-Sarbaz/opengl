@@ -2,7 +2,7 @@
 
 package gles
 
-import "github.com/Ahsan-Sarbaz/opengl/internal/binding"
+import "sarbaz.dev/opengl/internal/binding"
 
 var osLib = binding.Lib{
 	Names:       []string{"libGLESv2.so.2", "libGLESv2.so"},

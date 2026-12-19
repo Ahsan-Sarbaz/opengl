@@ -1,6 +1,6 @@
 package opengl
 
-import "github.com/Ahsan-Sarbaz/opengl/internal/binding"
+import "sarbaz.dev/opengl/internal/binding"
 
 // opengl32.dll exports GL 1.1 and nothing later; everything since comes from
 // wglGetProcAddress, which answers only with a context current, and for that

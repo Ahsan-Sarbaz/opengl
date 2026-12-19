@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/Ahsan-Sarbaz/opengl/internal/binding"
+	"sarbaz.dev/opengl/internal/binding"
 )
 
 // The binding is generated, so what a test can check is that the checked-in

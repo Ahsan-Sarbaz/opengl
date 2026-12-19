@@ -53,7 +53,7 @@
 //go:generate go run ./internal/cmd/glgen
 package opengl
 
-import "github.com/Ahsan-Sarbaz/opengl/internal/binding"
+import "sarbaz.dev/opengl/internal/binding"
 
 var table = binding.Table{Pkg: "opengl", Procs: procs[:]}
 
