@@ -1,0 +1,10 @@
+gl.xml in this directory is the OpenGL and OpenGL ES API Registry, an
+unmodified copy of xml/gl.xml from https://github.com/KhronosGroup/OpenGL-Registry
+at commit 1cdd228e34966dd6b95bd203e9f84faba0f371a1.
+
+    Copyright 2013-2026 The Khronos Group Inc.
+    SPDX-License-Identifier: Apache-2.0
+
+It is licensed under the Apache License, Version 2.0, whose text is in
+gl.xml.LICENSE beside it. The rest of this module is MIT licensed; see the
+LICENSE file at its root.
