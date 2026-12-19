@@ -195,18 +195,24 @@ What has run, rather than only built:
   `glXGetProcAddressARB`.
 - Windows on arm64, under Wine 10 with Mesa behind its WGL: a 4.5 core context
   from `wglCreateContextAttribsARB`, resolved through `wglGetProcAddress`.
-
-Windows on amd64 builds, vets and links, and its tests compile, but has not
-been run. sarbaz.dev/ccall calls through `syscall.SyscallN` there, a path none
-of the runs above takes.
+- Windows on amd64, on GitHub's runner with Mesa 26.0.3 installed as the
+  system's OpenGL driver: a 4.6 core context through Direct3D 12 on WARP, made
+  the same way, with sarbaz.dev/ccall calling through `syscall.SyscallN`. That
+  Mesa has three GL 4.5 commands, `glGetnCompressedTexImage`, `glGetnTexImage`
+  and `glGetnUniformdv`, only under their `ARB` names, so `MissingBelow(4.5)`
+  lists them there.
 
 CI checks gofmt and staticcheck, vets the six amd64 and arm64 targets above
 with `CGO_ENABLED=0`, and runs the tests with cgo and without on GitHub's Linux
 amd64 and arm64, macOS arm64 and Windows amd64 runners. Each has a context to
-test against, rendered on the CPU: Mesa's llvmpipe through surfaceless EGL on
-Linux, CGL on macOS, and Mesa's llvmpipe behind `opengl32.dll` on Windows. A
-context test that skips there fails the run, except the OpenGL ES ones on
-macOS, which need ANGLE. The benchmarks module is vetted on macOS, not run.
+test against, rendered on the CPU:
+- **Linux:** Mesa's llvmpipe through surfaceless EGL.
+- **macOS:** Apple's software renderer through CGL, and ANGLE on that renderer
+  for OpenGL ES.
+- **Windows:** Mesa behind `opengl32.dll`, through Direct3D 12 on WARP.
+
+A context test that skips there fails the run. The benchmarks module is vetted
+on macOS, not run.
 
 ## Regenerating
 
