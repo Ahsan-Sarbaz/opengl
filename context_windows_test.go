@@ -38,10 +38,15 @@ func withContext(t *testing.T, f func()) {
 		instance, icon, cursor, brush uintptr
 		menuName, className           *uint16
 		iconSm                        uintptr
-	}{wndProc: proc("user32.dll", "DefWindowProcW"), className: class}
+	}{style: 0x20, wndProc: proc("user32.dll", "DefWindowProcW"), className: class} // CS_OWNDC
 	wc.size = uint32(unsafe.Sizeof(wc))
 	call(proc("user32.dll", "RegisterClassExW"), uintptr(unsafe.Pointer(&wc)))
-	hwnd := call(proc("user32.dll", "CreateWindowExW"), 0, uintptr(unsafe.Pointer(class)), 0, 0, 0, 0, 16, 16, 0, 0, 0, 0)
+	// A GL window: its own DC, which keeps the pixel format set on it, and
+	// WS_CLIPSIBLINGS and WS_CLIPCHILDREN, as SetPixelFormat's documentation
+	// asks. On a cached DC and plain styles, Windows' opengl32 with Mesa as its
+	// driver sets the pixel format and then refuses wglCreateContext.
+	const style = 0x80000000 | 0x04000000 | 0x02000000 // WS_POPUP, WS_CLIPSIBLINGS, WS_CLIPCHILDREN
+	hwnd := call(proc("user32.dll", "CreateWindowExW"), 0, uintptr(unsafe.Pointer(class)), 0, style, 0, 0, 16, 16, 0, 0, 0, 0)
 	if hwnd == 0 {
 		t.Skip("CreateWindowExW failed")
 	}
@@ -60,21 +65,13 @@ func withContext(t *testing.T, f func()) {
 	}
 	// A format is either GDI's own GL 1.1, PFD_GENERIC_FORMAT without
 	// PFD_GENERIC_ACCELERATED, or the installed driver's; which one decides
-	// who makes the context, so say which was chosen.
+	// who makes the context, so say which was chosen. Describing every format
+	// instead takes most of a minute with Mesa installed.
 	describe := proc("gdi32.dll", "DescribePixelFormat")
-	flags := func(i uintptr) uint32 {
-		var d [40]byte
-		call(describe, dc, i, 40, uintptr(unsafe.Pointer(&d[0])))
-		return *(*uint32)(unsafe.Pointer(&d[4]))
-	}
-	generic := func(f uint32) bool { return f&0x40 != 0 && f&0x1000 == 0 }
-	n, gdi := call(describe, dc, 1, 0, 0), 0
-	for i := uintptr(1); i <= n; i++ {
-		if generic(flags(i)) {
-			gdi++
-		}
-	}
-	t.Logf("pixel format %d of %d, flags %#x, generic %v; %d of the %d are GDI's", format, n, flags(format), generic(flags(format)), gdi, n)
+	var desc [40]byte
+	n := call(describe, dc, format, 40, uintptr(unsafe.Pointer(&desc[0])))
+	fl := *(*uint32)(unsafe.Pointer(&desc[4]))
+	t.Logf("pixel format %d of %d, flags %#x, GDI's own %v", format, n, fl, fl&0x40 != 0 && fl&0x1000 == 0)
 	makeCurrent, deleteContext := proc("opengl32.dll", "wglMakeCurrent"), proc("opengl32.dll", "wglDeleteContext")
 	legacy, _, err := syscall.SyscallN(proc("opengl32.dll", "wglCreateContext"), dc)
 	if legacy == 0 {
