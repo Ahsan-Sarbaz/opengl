@@ -180,6 +180,9 @@ func funcBody(t *testing.T, src, name string) string {
 		t.Fatalf("no func %s", name)
 	}
 	end := strings.Index(src[i:], "\n}\n")
+	if end < 0 {
+		t.Fatalf("func %s has no closing brace", name)
+	}
 	return src[i : i+end]
 }
 
@@ -199,6 +202,9 @@ func read(t *testing.T, name string) string {
 	if err != nil {
 		t.Fatalf("read %s: %v", name, err)
 	}
-	sources[name] = string(b)
+	// The tests search the text by line, so the checkout's line endings do not
+	// matter to them; glgen's TestGeneratedIsCurrent is the one that wants the
+	// bytes exact.
+	sources[name] = strings.ReplaceAll(string(b), "\r\n", "\n")
 	return sources[name]
 }

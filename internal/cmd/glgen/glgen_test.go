@@ -44,6 +44,8 @@ func TestGeneratedIsCurrent(t *testing.T) {
 				t.Errorf("%s/%s exists, and the generator does not write it", c.pkg, name)
 			case want != nil && err != nil:
 				t.Errorf("%s/%s: %v", c.pkg, name, err)
+			case want != nil && !bytes.Equal(got, want) && bytes.Equal(bytes.ReplaceAll(got, []byte("\r\n"), []byte("\n")), want):
+				t.Errorf("%s/%s has CRLF line endings where the generator writes LF; check it out as .gitattributes says", c.pkg, name)
 			case want != nil && !bytes.Equal(got, want):
 				t.Errorf("%s/%s is not what the generator writes; run go generate ./...", c.pkg, name)
 			}
