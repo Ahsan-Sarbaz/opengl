@@ -200,6 +200,14 @@ Windows on amd64 builds, vets and links, and its tests compile, but has not
 been run. sarbaz.dev/ccall calls through `syscall.SyscallN` there, a path none
 of the runs above takes.
 
+CI checks gofmt and staticcheck, vets the six amd64 and arm64 targets above
+with `CGO_ENABLED=0`, and runs the tests with cgo and without on GitHub's Linux
+amd64 and arm64, macOS arm64 and Windows amd64 runners. Each has a context to
+test against, rendered on the CPU: Mesa's llvmpipe through surfaceless EGL on
+Linux, CGL on macOS, and Mesa's llvmpipe behind `opengl32.dll` on Windows. A
+context test that skips there fails the run, except the OpenGL ES ones on
+macOS, which need ANGLE. The benchmarks module is vetted on macOS, not run.
+
 ## Regenerating
 
 ```sh

@@ -1,0 +1,148 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  # gofmt by the go.mod toolchain's gofmt, and staticcheck, as vulkan and ccall
+  # run them.
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: gofmt
+        run: |
+          out=$("$(go env GOROOT)/bin/gofmt" -l .)
+          [ -z "$out" ] || { echo "::error::gofmt needed:"; echo "$out"; exit 1; }
+      - name: staticcheck
+        run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 ./...
+
+  # FreeBSD is left out: purego's fakecgo does not compile there under this Go,
+  # as the README's Platforms section says.
+  cross-vet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: vet linux, darwin and windows on amd64 and arm64, without cgo
+        run: |
+          for os in linux darwin windows; do
+            for arch in amd64 arm64; do
+              echo "$os/$arch"
+              GOOS=$os GOARCH=$arch CGO_ENABLED=0 go vet ./...
+            done
+          done
+
+  # The context tests make a real context and skip when they cannot, so a run
+  # without one passes quietly. Each runner gets a CPU renderer, and the tests
+  # listed in context_tests must report a PASS in both runs, by package:
+  #   Linux: Mesa's llvmpipe. opengl asks EGL for its surfaceless platform
+  #     itself; gles calls eglGetDisplay(EGL_DEFAULT_DISPLAY), which needs
+  #     EGL_PLATFORM=surfaceless with no X or Wayland display. libgl1 is what
+  #     DefaultProcAddress opens.
+  #   macOS: CGL. A runner has no GPU, so CGL picks Apple's software renderer,
+  #     which gives a 4.1 core context the tests pass on. The gles tests there
+  #     need ANGLE, which the runner may or may not have, so they are not
+  #     listed.
+  #   Windows: opengl32.dll alone is GDI's GL 1.1, with no
+  #     wglCreateContextAttribsARB. Mesa installed system-wide answers behind
+  #     it, on llvmpipe as on Linux. gles has no context test on Windows.
+  test:
+    name: test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest # linux/amd64
+            context_tests: >-
+              sarbaz.dev/opengl.TestRealContext
+              sarbaz.dev/opengl.TestGLXAnswersForAnything
+              sarbaz.dev/opengl/gles.TestRealContext
+              sarbaz.dev/opengl/gles.TestDebugOutput
+          - os: ubuntu-24.04-arm # linux/arm64
+            context_tests: >-
+              sarbaz.dev/opengl.TestRealContext
+              sarbaz.dev/opengl.TestGLXAnswersForAnything
+              sarbaz.dev/opengl/gles.TestRealContext
+              sarbaz.dev/opengl/gles.TestDebugOutput
+          - os: macos-latest # darwin/arm64
+            context_tests: >-
+              sarbaz.dev/opengl.TestRealContext
+              sarbaz.dev/opengl.TestLegacyContextKeepsOnly21
+          - os: windows-latest # windows/amd64
+            context_tests: >-
+              sarbaz.dev/opengl.TestRealContext
+    env:
+      CONTEXT_TESTS: ${{ matrix.context_tests }}
+      # Prints package.Test for each top-level test that passed, from go test -v
+      # output: a package's lines end with its ok or FAIL line.
+      PASSED: '/^--- PASS: / { p[$3] = 1 } /^(ok|FAIL)[ \t]/ { for (t in p) print $2 "." t; delete p }'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+      - name: install Mesa
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libegl1 libegl-mesa0 libgl1 libglx-mesa0 libgl1-mesa-dri libgles2
+          echo EGL_PLATFORM=surfaceless >> "$GITHUB_ENV"
+      - name: install Mesa
+        if: runner.os == 'Windows'
+        uses: ssciwr/setup-mesa-dist-win@v3
+        with:
+          version: '26.0.3'
+      - name: use llvmpipe
+        if: runner.os == 'Windows'
+        run: echo GALLIUM_DRIVER=llvmpipe >> "$GITHUB_ENV"
+      - name: test with cgo
+        env:
+          CGO_ENABLED: "1"
+        run: |
+          go test -v ./... 2>&1 | tee cgo.log
+          passed=$(awk "$PASSED" cgo.log)
+          for test in $CONTEXT_TESTS; do
+            grep -qxF "$test" <<<"$passed" ||
+              { echo "::error::no '--- PASS: $test' with cgo, so it skipped or did not run"; exit 1; }
+          done
+      - name: test without cgo
+        env:
+          CGO_ENABLED: "0"
+        run: |
+          go test -v ./... 2>&1 | tee nocgo.log
+          passed=$(awk "$PASSED" nocgo.log)
+          for test in $CONTEXT_TESTS; do
+            grep -qxF "$test" <<<"$passed" ||
+              { echo "::error::no '--- PASS: $test' without cgo, so it skipped or did not run"; exit 1; }
+          done
+
+  # The benchmarks module is darwin only, and compares against go-gl and
+  # hand-written cgo, so it is vetted on macOS with cgo. Running it needs a GPU.
+  benchmarks:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: benchmarks/go.mod
+          cache-dependency-path: benchmarks/go.sum
+      - name: vet
+        working-directory: benchmarks
+        run: go vet ./...
