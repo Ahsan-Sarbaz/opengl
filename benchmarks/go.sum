@@ -2,3 +2,5 @@ github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5
 github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276 h1:IO5P06Pcj9K04d+l4nrf3c2U56+dAotIFG6u4P1wAHI=
 github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276/go.mod h1:9YTyiznxEY1fVinfM7RvRcjRHbw2xLBJ3AAGIT0I4Nw=
+sarbaz.dev/ccall v0.1.0 h1:WoLKxlPZbz9ktAtqk1B/DJuReV7gX1rjU5pKPQMYXwQ=
+sarbaz.dev/ccall v0.1.0/go.mod h1:FrOuKAS3MtjO/WYV/cA1UghzEpPmx7FsoUoe0aCPmnY=

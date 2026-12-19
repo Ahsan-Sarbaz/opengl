@@ -11,5 +11,3 @@ require (
 require sarbaz.dev/ccall v0.1.0 // indirect
 
 replace github.com/Ahsan-Sarbaz/opengl => ../
-
-replace sarbaz.dev/ccall => ../../ccall
