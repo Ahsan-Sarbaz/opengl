@@ -43,8 +43,7 @@ func withContext(t *testing.T, f func()) {
 	call(proc("user32.dll", "RegisterClassExW"), uintptr(unsafe.Pointer(&wc)))
 	// A GL window: its own DC, which keeps the pixel format set on it, and
 	// WS_CLIPSIBLINGS and WS_CLIPCHILDREN, as SetPixelFormat's documentation
-	// asks. On a cached DC and plain styles, Windows' opengl32 with Mesa as its
-	// driver sets the pixel format and then refuses wglCreateContext.
+	// asks.
 	const style = 0x80000000 | 0x04000000 | 0x02000000 // WS_POPUP, WS_CLIPSIBLINGS, WS_CLIPCHILDREN
 	hwnd := call(proc("user32.dll", "CreateWindowExW"), 0, uintptr(unsafe.Pointer(class)), 0, style, 0, 0, 16, 16, 0, 0, 0, 0)
 	if hwnd == 0 {
