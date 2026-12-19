@@ -61,8 +61,8 @@ jobs:
   #     listed.
   #   Windows: opengl32.dll alone is GDI's GL 1.1, with no
   #     wglCreateContextAttribsARB. Mesa installed system-wide answers behind
-  #     it, with the driver it picks itself: with GALLIUM_DRIVER=llvmpipe,
-  #     wglCreateContext fails there. gles has no context test on Windows.
+  #     it, with the driver it picks itself. gles has no context test on
+  #     Windows.
   test:
     name: test (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
