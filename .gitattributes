@@ -1,0 +1,4 @@
+# Text is checked out with LF on every OS, as glgen writes it: Git for Windows
+# defaults to core.autocrlf=true, and a CRLF checkout fails glgen's
+# byte-for-byte check of the generated files.
+* text=auto eol=lf
